@@ -1,0 +1,35 @@
+# Root single .env & local secrets (keep configs/.env.example tracked)
+.env
+.env.*
+!.env.example
+!configs/*.example
+!configs/*.example.*
+configs/config.yaml
+
+# Unified service rolling logs
+/logs/
+*.log
+
+# Ephemeral test, lint cache & browser forensics (.tmp/browser/<run-id>/)
+/.tmp/
+test-results/
+playwright-report/
+coverage/
+
+# Parallel AI agent git worktrees
+/.worktrees/
+/worktrees/
+
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+bin/
+.venv/
+__pycache__/
+design-demos/*/node_modules/
+design-demos/*/dist/
+
+# OS & editor files
+.DS_Store
+Thumbs.db

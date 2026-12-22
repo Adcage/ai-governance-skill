@@ -1,0 +1,19 @@
+#!/usr/bin/env sh
+set -eu
+
+if [ "${SKIP_GIT_HOOKS:-0}" = "1" ]; then
+  exit 0
+fi
+
+echo "==> [pre-commit] Running project static checks..."
+
+if [ -f "Makefile" ]; then
+  make check
+elif [ -f "package.json" ]; then
+  npm run precommit
+else
+  node scripts/check-rules.mjs
+  if [ -f "scripts/check-browser-rules.mjs" ]; then
+    node scripts/check-browser-rules.mjs
+  fi
+fi

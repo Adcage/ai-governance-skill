@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Design Demo Sandbox Preview</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --text: #1c2434;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 40px 20px;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .card {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    h1 { margin: 0 0 8px; font-size: 20px; }
+    p { margin: 0 0 18px; color: var(--muted); line-height: 1.6; font-size: 14px; }
+    button {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      transition: opacity 0.16s ease;
+    }
+    button:hover { opacity: 0.9; }
+    .status {
+      margin-top: 16px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Design Demos 隔离预览沙箱</h1>
+    <p>所有界面排版对比与交互探索均在此独立验证，定稿后再抽离设计 Token 与正式组件落入源码。</p>
+    <button id="toggle-btn" type="button">切换交互状态</button>
+    <div id="status-box" class="status" data-state="idle">当前状态：待命（点击按钮体验本地状态切换）</div>
+  </main>
+  <script>
+    const btn = document.getElementById('toggle-btn');
+    const box = document.getElementById('status-box');
+    let count = 0;
+    btn.addEventListener('click', () => {
+      count += 1;
+      box.dataset.state = 'active';
+      box.textContent = `当前状态：已完成 ${count} 次交互确认`;
+    });
+  </script>
+</body>
+</html>

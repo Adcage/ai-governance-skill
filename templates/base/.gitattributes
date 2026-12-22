@@ -1,0 +1,17 @@
+* text=auto eol=lf
+
+# Shell scripts, hooks & Makefiles must stay LF on Windows/Linux
+*.sh text eol=lf
+.githooks/* text eol=lf
+Makefile text eol=lf
+
+# Generated contract / schema directories (customize per project)
+**/gen/** linguist-generated=true text eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.pdf binary

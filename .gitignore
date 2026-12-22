@@ -1,0 +1,9 @@
+# Local self-test & OS artifacts (never commit dependencies or temp sandboxes)
+/.tmp/
+/node_modules/
+*.log
+.DS_Store
+Thumbs.db
+
+# Never ignore embedded template dotfiles
+!templates/**

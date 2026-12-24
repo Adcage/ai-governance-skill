@@ -20,7 +20,7 @@
    - `design-demos/`：界面视觉与可点交互原型唯一隔离沙箱，配套 Vite 开发态 `/demo` 自动索引预览插件；
    - `.agent-memory/`：真实环境与工具链踩坑经验索引，与现行规范解耦。
 5. **开箱即用的跨平台静态门禁与 `/tests/browser/` 浏览器连点薄框架**：
-   - `scripts/check-rules.mjs`：纯 Node 标准库即可运行（零 npm 依赖 Day-0 直接可用），配置驱动支持 `ENV001`（根目录唯一 `.env`）、`DOC001/002`、`COMMENT001`、`FE001~003`、`ARCH001/002`、`DATA001`、`SEARCH001/002` 与 `RULES001/002`（存量精确例外自清理）；
+   - `scripts/check-rules.mjs`：纯 Node 标准库即可运行（零 npm 依赖 Day-0 直接可用），配置驱动支持 `ENV001`（根目录唯一 `.env`）、`DOC001/002`、`COMMENT001`、`LOG001`、`FE001~003`、`ARCH001/002`、`DATA001`、`SEARCH001/002` 与 `RULES001/002`（存量精确例外自清理）；
    - `tests/browser/` + `scripts/browser-rules.mjs`：统一真实浏览器连点操作入口（默认复用本机 Edge/Chrome 免重复下载 Chromium，内置 `live`/`mocked` 双 fixture、`.tmp/browser/<run-id>/` 检查点与失败自动取证，配合 `BROWSER001/002` 严防 AI 到处散落临时 Playwright 脚本）。
 
 ---
@@ -51,14 +51,14 @@ ai-governance-skill/
 
 ### 方式 1：作为 Agent Skill 安装使用（推荐）
 
-推送到 GitHub 后，可通过技能安装工具或直接克隆到你的 Agent 技能目录：
+可通过 `skills` CLI 一键全局安装到各类 Agent 工具，或直接克隆到技能目录：
 
 ```bash
-# 使用 skills CLI 安装
-npx skills add <your-github-username>/ai-governance-skill
+# 使用 skills CLI 全局安装（自动适配 Claude Code / Codex / Cursor / Antigravity 等）
+npx skills add Adcage/ai-governance-skill -g
 
-# 或直接克隆到 ~/.dsh/skills/ (或 ~/.claude/skills/、~/.agents/skills/)
-git clone https://github.com/<your-github-username>/ai-governance-skill.git ~/.dsh/skills/ai-project-governance
+# 或直接克隆到 ~/.dsh/skills/（以及 ~/.claude/skills/、~/.agents/skills/）
+git clone https://github.com/Adcage/ai-governance-skill.git ~/.dsh/skills/ai-project-governance
 ```
 
 随后在任意新建或存量项目中对 AI 说：

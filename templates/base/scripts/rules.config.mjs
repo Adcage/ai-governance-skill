@@ -26,6 +26,7 @@ export default {
     'node_modules',
     'dist',
     'build',
+    'target',
     'coverage',
     '.venv',
     '__pycache__',
@@ -47,7 +48,7 @@ export default {
     DOC001: true,      // 严禁 docs/ 下出现 .html/.htm 原型（一律放 design-demos/）
     DOC002: true,      // 严禁 docs/ 下出现 docs/superpowers 等平行目录或散落测试脚本
     COMMENT001: true,  // 严禁源码注释混入 Task 1.2 / Step 3 等开发流水账编号
-    LOG001: false,     // 严禁前后端业务源码绕过唯一 Logger 裸写 console.log / fmt.Print* / print()
+    LOG001: false,     // 严禁前后端/桌面端业务源码绕过唯一 Logger 裸写 console.log / fmt.Print* / print() / println! / dbg!
     RULES001: true,    // 校验例外配置合法性（必填 reason / count）
     RULES002: true,    // 存量违规减少或删除后，强制同步清理陈旧例外
 
@@ -67,7 +68,7 @@ export default {
   },
 
   // COMMENT001 & LOG001 扫描的业务源码根目录（不扫 docs/、tests/、scripts/）
-  codeDirs: ['src', 'web/src', 'client/src', 'server', 'worker/src', 'shared', 'cmd', 'internal', 'pkg'],
+  codeDirs: ['src', 'web/src', 'client/src', 'server', 'worker/src', 'shared', 'cmd', 'internal', 'pkg', 'src-tauri/src', 'crates'],
 
   // LOG001 允许直接操作底层标准输出/console 的唯一 Logger 封装或 CLI 入口路径前缀
   trustedLoggerPaths: [

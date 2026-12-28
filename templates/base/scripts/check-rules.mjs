@@ -366,7 +366,7 @@ export function runProjectRules({ rootDir, config }) {
       if (isUnderAny(file, trustedLoggers)) continue;
       if (
         /\.(?:spec|test)\.[cm]?[jt]sx?$/iu.test(file) ||
-        /_test\.(?:go|py)$/iu.test(file) ||
+        /_test\.(?:go|py|rs)$/iu.test(file) ||
         /(?:^|\/)test_[^/]+\.py$/iu.test(file)
       ) {
         continue;
@@ -379,13 +379,14 @@ export function runProjectRules({ rootDir, config }) {
         const hitJs = JS_TS_EXTENSIONS.has(ext) && /\bconsole\.(?:log|debug|info)\s*\(/u.test(lineText);
         const hitGo = ext === '.go' && /\b(?:fmt|log)\.Print(?:ln|f)?\s*\(/u.test(lineText);
         const hitPy = ext === '.py' && /(?:^|[^.\w])print\s*\(/u.test(lineText);
-        if (hitJs || hitGo || hitPy) {
+        const hitRs = ext === '.rs' && /\b(?:println|eprintln|print|eprint|dbg)!\s*\(/u.test(lineText);
+        if (hitJs || hitGo || hitPy || hitRs) {
           emit(
             'LOG001',
             file,
             idx + 1,
             lineText,
-            '前后端业务源码严禁绕过唯一 Logger 底座裸调调试输出（console.log / fmt.Print* / print）；请使用项目统一脱敏结构化日志封装。',
+            '业务源码严禁绕过唯一 Logger 底座裸调调试输出（console.log / fmt.Print* / print / println! / dbg!）；请使用项目统一脱敏结构化日志封装。',
           );
         }
       }

@@ -154,11 +154,28 @@ async function main() {
   const sandboxDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-gov-skill-test-'));
 
   try {
+    // 校验工程底座能力建议字典完整性（references/capabilities/）
+    for (const capFile of [
+      'README.md',
+      'backend.md',
+      'frontend.md',
+      'desktop-native.md',
+      'plugin-extension.md',
+      'cross-stack.md',
+    ]) {
+      const capPath = path.join(SKILL_ROOT, 'references', 'capabilities', capFile);
+      assert.ok(fs.existsSync(capPath), `缺少能力建议字典文件: ${capPath}`);
+    }
+
     // 铺设 base + 全部 4 个可选模块
     copyDirRecursive(path.join(SKILL_ROOT, 'templates', 'base'), sandboxDir);
     for (const modName of ['frontend-web', 'browser-testing', 'multi-service-worker', 'heavy-business']) {
       copyDirRecursive(path.join(SKILL_ROOT, 'templates', 'modules', modName), sandboxDir);
     }
+    assert.ok(
+      fs.existsSync(path.join(sandboxDir, 'scripts', 'vite-design-demos-plugin.d.mts')),
+      'frontend-web 模块应包含 vite-design-demos-plugin.d.mts 类型声明',
+    );
 
     replaceSlotsInDir(sandboxDir, {
       '{{SLOT_PROJECT_NAME}}': 'DemoGovApp',
@@ -170,7 +187,9 @@ async function main() {
       '{{SLOT_HOOKS_INSTALL_CMD}}': 'npm run hooks:install',
       '{{SLOT_TOP_LEVEL_DIRS}}': '| `web/` | 前端应用 | 走统一 API 通道 |\n| `server/` | 后端控制面 | 唯一数据库所有者 |',
       '{{SLOT_CORE_MODULES}}': '| HTTP 统一请求 | `web/src/api/http.ts` | 禁止业务层裸调 fetch |',
+      '{{SLOT_ENGINEERING_CAPABILITIES}}': '| `CAP-BE-01` 运行时接口文档与契约单一源 | 框架原生 OpenAPI + 离线导出 | 开发态在线调试、生产关闭 | `蓝图规划` |',
       '{{SLOT_EXTRA_COMMANDS}}': '| 运行真实浏览器连点验收 | `npm run test:browser -- --list` |',
+      '{{SLOT_EXTRA_ENDPOINTS}}': '* **后端开发态 API 文档**：`http://127.0.0.1:8080/docs`（仅 `APP_ENV=development` 开启）',
       '{{SLOT_FE_SRC_DIR}}': 'web/src',
       '{{SLOT_FE_STACK_SUMMARY}}': 'React + TypeScript + Vite + Tailwind + shadcn/ui (Radix UI)',
       '{{SLOT_SERVER_DIR}}': 'server',
@@ -331,6 +350,21 @@ async function main() {
     fs.rmSync(path.join(sandboxDir, 'worker', 'src', 'bad_worker.py'));
     fs.rmSync(path.join(sandboxDir, 'worker', 'src', 'core_engine', 'bad_core.py'));
     fs.rmSync(path.join(sandboxDir, 'server', 'orders.service.ts'));
+
+    // 验证 target/ 目录被默认忽略（即使内部有 .env 或 println! 也不误报），而 src-tauri/src 下裸 println! 被 LOG001 拦截
+    fs.mkdirSync(path.join(sandboxDir, 'target', 'debug'), { recursive: true });
+    fs.writeFileSync(path.join(sandboxDir, 'target', 'debug', 'gen.rs'), 'fn main() { println!("ignored"); }\n', 'utf8');
+    fs.writeFileSync(path.join(sandboxDir, 'target', '.env'), 'IGNORED=1\n', 'utf8');
+    assert.equal(checkMod.runProjectRules({ rootDir: sandboxDir, config: fullConfig }).ok, true, 'target/ 目录应被默认忽略');
+
+    fs.mkdirSync(path.join(sandboxDir, 'src-tauri', 'src'), { recursive: true });
+    const badRsFile = path.join(sandboxDir, 'src-tauri', 'src', 'bad.rs');
+    fs.writeFileSync(badRsFile, 'pub fn run() { println!("debug leak"); }\n', 'utf8');
+    const rsLogRes = checkMod.runProjectRules({ rootDir: sandboxDir, config: fullConfig });
+    assert.equal(rsLogRes.ok, false);
+    assert.ok(rsLogRes.findings.some((f) => f.rule === 'LOG001' && f.file === 'src-tauri/src/bad.rs'), 'LOG001 应拦截 Rust 业务源码裸调 println!');
+    fs.rmSync(badRsFile);
+    fs.rmSync(path.join(sandboxDir, 'target'), { recursive: true, force: true });
 
     const legacyFile = path.join(sandboxDir, 'web', 'src', 'pages', 'LegacyHealth.tsx');
     fs.writeFileSync(legacyFile, "export const probe = () => fetch('/healthz');\n", 'utf8');

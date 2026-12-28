@@ -131,7 +131,7 @@ browser-test:
 
 ## 四、 前端技术栈常见组合参考范例（仅作示例，实际由模型按项目栈重新评估推荐）
 
-* **参考示例 A（现代高定制化 Web 应用）**：`React + TypeScript + Vite + Tailwind CSS v4 + CSS Variables 语义 Token + shadcn/ui (Radix UI 原语收口于 components/ui/) + lucide-react + sonner + TanStack Router/Query + zustand（仅客户端 UI 态）+ react-hook-form/zod + 唯一 HTTP 传输封装与 OpenAPI 代码生成（如 axios + orval）+ Biome 2.x（开启 lineEnding: "lf" 与 noFloatingPromises: "error"）+ Vitest + /tests/browser/ (Playwright)`。
+* **现代高定制化 Web 应用（参考示例）**：`React + TypeScript + Vite + Tailwind CSS v4 + CSS Variables 语义 Token + shadcn/ui (Radix UI 原语收口于 components/ui/) + lucide-react + sonner + TanStack Router/Query + zustand（仅客户端 UI 态）+ react-hook-form/zod + 唯一 HTTP 传输封装与 OpenAPI 代码生成（如 axios + orval）+ Biome 2.x（开启 lineEnding: "lf" 与 noFloatingPromises: "error"）+ Vitest + /tests/browser/ (Playwright)`。
   * 门禁配置参考：`FE002` 设置 `uiPrimitives: ['@radix-ui/']`，仅允许 `components/ui/` 导入。
-* **参考示例 B（中后台高频表单/表格应用）**：`React + TypeScript + Vite + Ant Design (ConfigProvider 全局主题 Token 收口) + DataTable 统一表格封装（强制全局唯一 tableId）+ 领域公共选择器（components/business-ui/）+ 唯一 HTTP 传输封装与 OpenAPI 代码生成（如 axios + orval）+ ESLint/Biome + Vitest + /tests/browser/ (Playwright)`。
+* **中后台高频表单/表格应用（参考示例）**：`React + TypeScript + Vite + Ant Design (ConfigProvider 全局主题 Token 收口) + DataTable 统一表格封装（强制全局唯一 tableId）+ 领域公共选择器（components/business-ui/）+ 唯一 HTTP 传输封装与 OpenAPI 代码生成（如 axios + orval）+ ESLint/Biome + Vitest + /tests/browser/ (Playwright)`。
   * 门禁配置参考：`FE001` 锁唯一请求入口，`FE003` 锁 `design-demos/` 隔离，可选开启 `SEARCH001/002` 搜索转义门禁。

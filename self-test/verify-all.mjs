@@ -154,7 +154,8 @@ async function main() {
   const sandboxDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-gov-skill-test-'));
 
   try {
-    // 校验工程底座能力建议字典完整性（references/capabilities/）
+    // 校验工程基础设施能力建议字典完整性且不残留内部字母代号/晦涩编号
+    const opaqueLabelPattern = /模式\s*A|模式\s*B|A\+B|方案\s*A|方案\s*B|Pack\s*[A-F]|CAP-[A-Z]+-[0-9]+|形态\s*[AB]|参考示例\s*[AB]/u;
     for (const capFile of [
       'README.md',
       'backend.md',
@@ -165,7 +166,15 @@ async function main() {
     ]) {
       const capPath = path.join(SKILL_ROOT, 'references', 'capabilities', capFile);
       assert.ok(fs.existsSync(capPath), `缺少能力建议字典文件: ${capPath}`);
+      const capText = fs.readFileSync(capPath, 'utf8');
+      assert.equal(opaqueLabelPattern.test(capText), false, `能力字典不应残留晦涩内部代号: ${capPath}`);
     }
+    for (const docRel of ['README.md', 'references/rule-catalog.md', 'references/stack-presets.md']) {
+      const docText = fs.readFileSync(path.join(SKILL_ROOT, docRel), 'utf8');
+      assert.equal(opaqueLabelPattern.test(docText), false, `说明文档不应残留晦涩内部代号: ${docRel}`);
+    }
+    const skillText = fs.readFileSync(path.join(SKILL_ROOT, 'SKILL.md'), 'utf8');
+    assert.equal(/模式\s*A\+B|A\+B|CAP-[A-Z]+-[0-9]+/u.test(skillText), false, 'SKILL.md 不应残留模式 A+B 或 CAP- 内部编号');
 
     // 铺设 base + 全部 4 个可选模块
     copyDirRecursive(path.join(SKILL_ROOT, 'templates', 'base'), sandboxDir);
@@ -187,7 +196,7 @@ async function main() {
       '{{SLOT_HOOKS_INSTALL_CMD}}': 'npm run hooks:install',
       '{{SLOT_TOP_LEVEL_DIRS}}': '| `web/` | 前端应用 | 走统一 API 通道 |\n| `server/` | 后端控制面 | 唯一数据库所有者 |',
       '{{SLOT_CORE_MODULES}}': '| HTTP 统一请求 | `web/src/api/http.ts` | 禁止业务层裸调 fetch |',
-      '{{SLOT_ENGINEERING_CAPABILITIES}}': '| `CAP-BE-01` 运行时接口文档与契约单一源 | 框架原生 OpenAPI + 离线导出 | 开发态在线调试、生产关闭 | `蓝图规划` |',
+      '{{SLOT_ENGINEERING_CAPABILITIES}}': '| 运行时接口文档与统一契约源 | 框架原生 OpenAPI + 离线导出 | 开发态在线调试、生产关闭 | `待落地（规划中）` |',
       '{{SLOT_EXTRA_COMMANDS}}': '| 运行真实浏览器连点验收 | `npm run test:browser -- --list` |',
       '{{SLOT_EXTRA_ENDPOINTS}}': '* **后端开发态 API 文档**：`http://127.0.0.1:8080/docs`（仅 `APP_ENV=development` 开启）',
       '{{SLOT_FE_SRC_DIR}}': 'web/src',

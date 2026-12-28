@@ -91,6 +91,7 @@ browser-test:
            host: '127.0.0.1',
            port: webPort,
            proxy: {
+             // 原样透传 /api 至后端（不做 rewrite 剥离），与后端统一 /api 前缀及生产反代口径一致
              '/api': {
                target: `http://127.0.0.1:${apiPort}`,
                changeOrigin: true,
@@ -107,7 +108,7 @@ browser-test:
    * **Python Worker**：`pydantic-settings` 配置 `env_file="../.env", extra="ignore"`（`pydantic-settings` 默认系统环境变量优先于 `env_file`）。
    * **Docker Compose 生产/本地单口部署**：
      * 默认读取 `${APP_ENV_FILE:-.env}`；
-     * 前置 `nginx` 作为对外唯一暴露端口（承载前端静态产物并将 `/api/*` 反代至内网后端容器）；
+     * 前置 `nginx` 作为对外唯一暴露端口（承载前端静态产物并将 `/api/*` 原样透传反代至内网后端容器，不做路径剥离）；
      * **最小权限环境变量注入**：`postgres` / `redis` 等中间件容器只通过 `environment:` 注入自身所需凭据（如 `POSTGRES_USER`、`POSTGRES_PASSWORD`、`POSTGRES_DB`），**绝不**把包含全部业务密钥的 `env_file` 整份挂载给数据库容器；
      * 校验 Compose 配置时始终带 `--quiet`（`docker compose config --quiet`），防止在日志/终端回显真实密钥。
 3. **后端开发态热重载防 Worktree 雪崩参考范例（仅作示例，按实际语言选型）**：
@@ -122,7 +123,7 @@ browser-test:
   * 开发态（如 `APP_ENV=development`）挂载交互式 API 文档 UI（如 Swagger UI / Scalar / Redoc）及对应 OpenAPI JSON 端点，便于联调与实时刷新；生产环境默认关闭文档路由；
   * 同时提供一个**无需连真实数据库、无需监听端口**的离线导出入口（例如 `--dump-openapi contracts/openapi/openapi.json` 或独立构建脚本），确保运行时文档与离线契约共享同一份声明源。
 * **OpenAPI + 前端强类型代码生成（以 `orval` 为参考示例，非强制）**：
-  * 前端代码生成器读取后端导出的 `contracts/openapi/openapi.json` 生成强类型请求函数与 DTO 到独立只读目录 `src/api/gen/`（底层通过自定义 `mutator`/适配层走项目唯一 `src/api/http.ts`）；
+  * 前端代码生成器读取后端导出的 `contracts/openapi/openapi.json` 生成强类型请求函数与 DTO 到独立只读目录 `src/api/gen/`（底层通过自定义 `mutator`/适配层走项目唯一 `src/api/http.ts`；当契约路径已含 `/api/...` 时，`http.ts` 的 `baseURL` 保持空串 `''`，避免出现 `/api/api/...` 双前缀）；
   * 开发态支持 `api:gen:live` 直接拉取运行中本地后端实时刷新；提交前与 CI 运行“离线重导出 + 重生成 + SHA256 / `git status --porcelain` 比对”，有任何未同步变更直接报错阻断。
 * **Protobuf + `buf`（跨语言 gRPC 契约参考示例）**：
   * `contracts/proto/` 为唯一契约源，本地与 CI 严格锁定相同版本的 `protoc-gen-*` 插件，生成产物目录标入 `.gitattributes`（`linguist-generated=true text eol=lf`）并严禁手改。

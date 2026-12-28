@@ -2,6 +2,15 @@
 
 All notable changes to `ai-governance-skill` (`ai-project-governance`) will be documented in this file.
 
+## [v0.2.2] - 2026-12-28
+
+### Improvements & Fixes
+
+- **Unified `/api` Route Prefix & Pass-Through Proxy Alignment**:
+  - Updated `templates/base/.agent/engineering.md`, `templates/modules/multi-service-worker/.agent/server-rules.md`, `references/capabilities/backend.md`, and `templates/base/docs/runbooks/local-dev.md` to explicitly standardize backend HTTP/SSE business routes under the `/api` prefix (keeping `/healthz`, `/readyz`, and dev-only API docs at root).
+  - Updated `SKILL.md` Step 2 and `references/capabilities/backend.md` so the AI defaults to `/api` and asks users whether versioned API prefixes (such as `/api/v1`) are needed (typically only for mobile apps, desktop clients, or multi-version public APIs).
+  - Updated `templates/modules/frontend-web/.agent/frontend-rules.md`, `references/capabilities/frontend.md`, and `references/stack-presets.md` to clarify that dev proxies (e.g., Vite `server.proxy['/api']`) and production reverse proxies pass `/api` through verbatim without path rewriting, and that frontend HTTP clients keep `baseURL` empty (`''`) when generated OpenAPI paths already include `/api/...` to prevent `/api/api/...` double prefixes.
+
 ## [v0.2.1] - 2026-12-28
 
 ### Improvements & Fixes

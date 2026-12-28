@@ -2,6 +2,16 @@
 
 All notable changes to `ai-governance-skill` (`ai-project-governance`) will be documented in this file.
 
+## [v0.2.1] - 2026-12-28
+
+### Improvements & Fixes
+
+- **Plain-Language User Questioning Rules (`SKILL.md` & `references/`)**:
+  - Added explicit plain-language communication rules in `SKILL.md` Step 2 and Red Flags, requiring the AI to explain every option's practical impact clearly instead of repeating internal shorthand, rule IDs, or template directory names to users.
+  - Replaced internal letter labels and opaque IDs (`模式 A` / `模式 A+B`, `方案 A` / `方案 B`, `Pack A~F`, `CAP-*-*`, `层 1/2`, `形态 A/B`, `参考示例 A/B`) across `SKILL.md`, `references/capabilities/*`, `references/rule-catalog.md`, `references/stack-presets.md`, `README.md`, `templates/base/docs/architecture.md`, and `templates/modules/frontend-web/design-demos/README.md` with clear, self-explanatory Chinese descriptions.
+- **Anti-Regression Check in Self-Test (`self-test/verify-all.mjs`)**:
+  - Added automated regex assertions ensuring internal letter labels and opaque capability IDs cannot regress into `SKILL.md`, `README.md`, `references/capabilities/*`, `references/rule-catalog.md`, or `references/stack-presets.md`.
+
 ## [v0.2.0] - 2026-12-28
 
 ### New Features
